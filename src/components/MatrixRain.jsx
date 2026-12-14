@@ -211,14 +211,18 @@ export default function MatrixRain() {
 
     window.addEventListener('resize', handleResize);
     document.addEventListener('visibilitychange', handleVisibility);
-    reducedMotionQuery.addEventListener('change', handleMotionChange);
+    if (typeof reducedMotionQuery.addEventListener === 'function') {
+      reducedMotionQuery.addEventListener('change', handleMotionChange);
+    }
 
     return () => {
       stop();
       window.clearTimeout(resizeTimer);
       window.removeEventListener('resize', handleResize);
       document.removeEventListener('visibilitychange', handleVisibility);
-      reducedMotionQuery.removeEventListener('change', handleMotionChange);
+      if (typeof reducedMotionQuery.removeEventListener === 'function') {
+        reducedMotionQuery.removeEventListener('change', handleMotionChange);
+      }
     };
   }, []);
 

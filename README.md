@@ -37,26 +37,19 @@ npm run preview
 
 ## Publish to GitHub Pages (Free HTTPS Hosting)
 
-`vite.config.ts` automatically configures asset paths for both root domains (`https://desidon65.github.io/`) and repository subdirectories (`https://desidon65.github.io/<repository-name>/`):
+`vite.config.ts` configures `base: '/DesiDon65-Portfolio/'` for production builds (and `VITE_BASE_PATH` from `actions/configure-pages@v5`), React Router uses `import.meta.env.BASE_URL` as its `basename`, and `dist/404.html` is generated automatically as an SPA fallback.
 
-- In **GitHub Actions**, `actions/configure-pages@v5` passes `VITE_BASE_PATH` (such as `/<repository-name>/` or `/`) to Vite, React Router uses `import.meta.env.BASE_URL` as its `basename`, and `dist/404.html` is generated automatically as an SPA fallback.
-- For **local builds** (`npm run build`), `base` defaults to `'./'` so bundled assets resolve cleanly with relative paths.
-
-1. **Create a GitHub repository** under `https://github.com/desidon65` (for example `portfolio` or `desidon65.github.io`).
-2. **Push this source code** to the `main` branch:
+1. **Push all updated files** to the `main` branch of `https://github.com/desidon65/DesiDon65-Portfolio`:
    ```bash
-   git init
    git add .
-   git commit -m "Publish DesiDon developer portfolio"
-   git branch -M main
-   git remote add origin https://github.com/desidon65/<repository-name>.git
-   git push -u origin main
+   git commit -m "Configure GitHub Pages production build for DesiDon65-Portfolio"
+   git push origin main
    ```
-3. **Enable GitHub Pages with GitHub Actions**:
-   - Open your repository on GitHub and go to **Settings → Pages**.
-   - Under **Build and deployment → Source**, choose **GitHub Actions**.
-4. **Automatic Deployment**:
-   - `.github/workflows/deploy.yml` runs `npm ci` and `npm run build`, uploads `./dist`, and deploys automatically on every push to `main`.
-   - Your live HTTPS portfolio will be published at `https://desidon65.github.io/<repository-name>/` (or `https://desidon65.github.io/` if named `desidon65.github.io`).
+2. **Important — Set GitHub Pages Source to GitHub Actions**:
+   - Open `https://github.com/desidon65/DesiDon65-Portfolio/settings/pages`.
+   - Under **Build and deployment → Source**, select **GitHub Actions** (do *not* use **Deploy from a branch**, which serves the unbuilt source `index.html` and causes a blank white screen).
+3. **Verify the Workflow & Live URL**:
+   - Open the **Actions** tab and wait for **Deploy Portfolio to GitHub Pages** to turn green.
+   - Your portfolio will be live at `https://desidon65.github.io/DesiDon65-Portfolio/`.
 
 *(Optional)* Update your public contact email in `src/data/portfolioData.ts` (`contact.email`) before pushing if you want visitors to email you directly.

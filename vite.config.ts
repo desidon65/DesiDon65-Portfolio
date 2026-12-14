@@ -2,21 +2,22 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
+import {fileURLToPath} from 'url';
 import {defineConfig} from 'vite';
 
-function resolveBasePath(): string {
+const rootDir = path.dirname(fileURLToPath(import.meta.url));
+
+function resolveBuildBasePath(): string {
   const envBase = process.env.VITE_BASE_PATH?.trim();
-  if (!envBase) {
-    // Relative base ensures local builds work both at root and GitHub Pages subpaths
-    return './';
+  if (envBase) {
+    return `/${envBase}/`.replace(/\/+/g, '/');
   }
-  const normalized = `/${envBase}/`.replace(/\/+/g, '/');
-  return normalized;
+  return '/DesiDon65-Portfolio/';
 }
 
-export default defineConfig(() => {
+export default defineConfig(({command}) => {
   return {
-    base: resolveBasePath(),
+    base: command === 'build' ? resolveBuildBasePath() : '/',
     plugins: [
       react(),
       tailwindcss(),
@@ -30,8 +31,8 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(rootDir, 'dist');
+          const srcAssets = path.resolve(rootDir, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
@@ -47,7 +48,7 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
+          const distDir = path.resolve(rootDir, 'dist');
           const indexHtml = path.resolve(distDir, 'index.html');
           const notFoundHtml = path.resolve(distDir, '404.html');
           if (fs.existsSync(indexHtml)) {
@@ -58,7 +59,7 @@ export default defineConfig(() => {
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': rootDir,
       },
     },
     server: {
