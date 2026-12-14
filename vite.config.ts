@@ -4,10 +4,19 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+function resolveBasePath(): string {
+  const envBase = process.env.VITE_BASE_PATH?.trim();
+  if (!envBase) {
+    // Relative base ensures local builds work both at root and GitHub Pages subpaths
+    return './';
+  }
+  const normalized = `/${envBase}/`.replace(/\/+/g, '/');
+  return normalized;
+}
+
 export default defineConfig(() => {
   return {
-    // Relative base ensures assets work both at root domains and GitHub Pages subpaths (/repo-name/)
-    base: './',
+    base: resolveBasePath(),
     plugins: [
       react(),
       tailwindcss(),
@@ -26,6 +35,23 @@ export default defineConfig(() => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+        },
+      },
+      // Copies dist/index.html to dist/404.html so GitHub Pages serves the SPA
+      // instead of a 404 page on nested routes or subdirectory refreshes.
+      {
+        name: 'github-pages-spa-fallback',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const distDir = path.resolve(__dirname, 'dist');
+          const indexHtml = path.resolve(distDir, 'index.html');
+          const notFoundHtml = path.resolve(distDir, '404.html');
+          if (fs.existsSync(indexHtml)) {
+            fs.copyFileSync(indexHtml, notFoundHtml);
           }
         },
       },

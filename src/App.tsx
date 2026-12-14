@@ -4,6 +4,7 @@
  */
 
 import {useEffect, useState} from 'react';
+import {Route, Routes} from 'react-router-dom';
 import {AboutAndExperienceSection} from './components/AboutAndExperienceSection';
 import {ContactAndDiscordSection} from './components/ContactAndDiscordSection';
 import {ExpertiseSection} from './components/ExpertiseSection';
@@ -100,51 +101,58 @@ export default function App() {
     setData((prev) => ({...prev, contact}));
   };
 
+  const portfolioView = (
+    <div className="relative z-[1] min-h-screen overflow-x-clip bg-transparent text-slate-100">
+      <Navbar />
+
+      <main>
+        <HeroSection
+          profile={data.profile}
+          discordUsername={data.contact.discordUsername}
+          githubUrl={data.contact.githubUrl}
+        />
+
+        <AboutAndExperienceSection
+          profile={data.profile}
+          experience={data.experience}
+          discordUsername={data.contact.discordUsername}
+        />
+
+        <WebSellersSection />
+
+        <ExpertiseSection expertise={data.expertise} />
+
+        <SkillsSection
+          categories={data.skillCategories}
+          onUpdateCategories={handleUpdateSkills}
+          onResetCategories={handleResetSkills}
+        />
+
+        <ProjectsSection
+          projects={data.projects}
+          githubUrl={data.contact.githubUrl}
+          onUpdateProjects={handleUpdateProjects}
+          onResetProjects={handleResetProjects}
+        />
+
+        <ContactAndDiscordSection
+          contact={data.contact}
+          fullData={data}
+          onUpdateContact={handleUpdateContact}
+        />
+      </main>
+
+      <Footer />
+    </div>
+  );
+
   return (
     <>
       <MatrixRain />
-      <div className="relative z-[1] min-h-screen overflow-x-clip bg-transparent text-slate-100">
-        <Navbar />
-
-        <main>
-          <HeroSection
-            profile={data.profile}
-            discordUsername={data.contact.discordUsername}
-            githubUrl={data.contact.githubUrl}
-          />
-
-          <AboutAndExperienceSection
-            profile={data.profile}
-            experience={data.experience}
-            discordUsername={data.contact.discordUsername}
-          />
-
-          <WebSellersSection />
-
-          <ExpertiseSection expertise={data.expertise} />
-
-          <SkillsSection
-            categories={data.skillCategories}
-            onUpdateCategories={handleUpdateSkills}
-            onResetCategories={handleResetSkills}
-          />
-
-          <ProjectsSection
-            projects={data.projects}
-            githubUrl={data.contact.githubUrl}
-            onUpdateProjects={handleUpdateProjects}
-            onResetProjects={handleResetProjects}
-          />
-
-          <ContactAndDiscordSection
-            contact={data.contact}
-            fullData={data}
-            onUpdateContact={handleUpdateContact}
-          />
-        </main>
-
-        <Footer />
-      </div>
+      <Routes>
+        <Route path="/" element={portfolioView} />
+        <Route path="*" element={portfolioView} />
+      </Routes>
     </>
   );
 }

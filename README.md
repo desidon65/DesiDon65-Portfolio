@@ -37,7 +37,10 @@ npm run preview
 
 ## Publish to GitHub Pages (Free HTTPS Hosting)
 
-`vite.config.ts` uses `base: './'`, so all scripts, stylesheets, and images resolve cleanly at `https://desidon65.github.io/<repository-name>/` or a custom domain (`https://desidon65.github.io/` if the repository is named `desidon65.github.io`).
+`vite.config.ts` automatically configures asset paths for both root domains (`https://desidon65.github.io/`) and repository subdirectories (`https://desidon65.github.io/<repository-name>/`):
+
+- In **GitHub Actions**, `actions/configure-pages@v5` passes `VITE_BASE_PATH` (such as `/<repository-name>/` or `/`) to Vite, React Router uses `import.meta.env.BASE_URL` as its `basename`, and `dist/404.html` is generated automatically as an SPA fallback.
+- For **local builds** (`npm run build`), `base` defaults to `'./'` so bundled assets resolve cleanly with relative paths.
 
 1. **Create a GitHub repository** under `https://github.com/desidon65` (for example `portfolio` or `desidon65.github.io`).
 2. **Push this source code** to the `main` branch:
